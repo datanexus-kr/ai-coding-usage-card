@@ -119,7 +119,9 @@ const rank = (m) => [...m.entries()].sort((a, b) => b[1] - a[1]);
 const [tool1, tool2] = rank(tools);
 const gemini = tools.get('Gemini') || 0;
 const topModel = rank(models)[0];
-const claudeTop = rank(models).find(([n]) => n.startsWith('claude'));
+const secondaryModel = topModel[0].startsWith('claude')
+  ? ['Codex', rank(models).find(([n]) => !n.startsWith('claude') && !n.startsWith('gemini'))]
+  : ['Claude', rank(models).find(([n]) => n.startsWith('claude'))];
 const [rec1, rec2] = rank(recent);
 
 // 연결어미('-고') 뒤에는 쉼표를 두지 않는다(humanizer COMMA_CONN 규칙) — 두 문장으로 끊는다.
@@ -132,14 +134,23 @@ const monthFlow = lastFull
     ? `${mon(lastFull[0])}은 ${usdWon(lastFull[1])}였다. ${monthKr(currentMonth)}은 ${usdWon(currentCost)}${josa(currentCost)} 가장 많다.`
     : `${mon(lastFull[0])}은 ${usdWon(lastFull[1])}였다. ${monthKr(currentMonth)}은 ${usdWon(currentCost)}이다. 월 최고 기록은 ${mon(peakMonth[0])}의 ${usdWon(peakMonth[1])}이다.`
   : `${monthKr(currentMonth)}이 ${usdWon(currentCost)}${josa(currentCost)} 가장 많다.`;
+const secondaryModelLine = secondaryModel[1]
+  ? ` ${secondaryModel[0]} 쪽은 ${secondaryModel[1][0]}가 ${usdWon(secondaryModel[1][1])}이다.`
+  : '';
+const sameToolOrder = rec1[0] === tool1[0];
+const recentLine = rec2
+  ? sameToolOrder
+    ? `최근 30일 기준으로도 ${rec1[0]} ${usdWon(rec1[1])}, ${rec2[0]} ${usdWon(rec2[1])}${josa(rec2[1])} 도구별 순위는 동일하다.`
+    : `최근 30일 기준으로는 ${rec1[0]} ${usdWon(rec1[1])}, ${rec2[0]} ${usdWon(rec2[1])}${josa(rec2[1])} 도구별 순위가 달라졌다.`
+  : `최근 30일 기준으로는 ${rec1[0]} ${usdWon(rec1[1])}이다.`;
 
 const usageNote = `### 사용량 노트 <sub>${last} 기준</sub>
 
 ${mon(first)}${part(first)}부터 ${span()} 달 동안 AI 코딩 도구로 ${tokKr(tokens)} 토큰을 썼다. API 정가로 환산한 비용은 ${usdWon(cost)}${josa(cost)}, 정액 구독(Claude Max 등)으로 쓰고 있어 실제 결제액은 이보다 적다. 전체 토큰의 ${(cacheRead / tokens * 100).toFixed(1)}%를 캐시에서 읽었다.
 
-도구별로는 ${tool1[0]} ${usdWon(tool1[1])}, ${tool2[0]} ${usdWon(tool2[1])} 순으로 ${tool1[0]}가 ${tool2[0]}의 ${(tool1[1] / tool2[1]).toFixed(1)}배다. Gemini는 ${gemini > 0 ? `약 ${usdWon(gemini)}이다` : '쓰지 않았다'}. 모델별로는 ${topModel[0]}가 ${usdWon(topModel[1])}${josa(topModel[1])} ${topModelShare}. Claude 쪽은 ${claudeTop[0]}가 ${usdWon(claudeTop[1])}이다.
+도구별로는 ${tool1[0]} ${usdWon(tool1[1])}, ${tool2[0]} ${usdWon(tool2[1])} 순으로 ${tool1[0]}가 ${tool2[0]}의 ${(tool1[1] / tool2[1]).toFixed(1)}배다. Gemini는 ${gemini > 0 ? `약 ${usdWon(gemini)}이다` : '쓰지 않았다'}. 모델별로는 ${topModel[0]}가 ${usdWon(topModel[1])}${josa(topModel[1])} ${topModelShare}.${secondaryModelLine}
 
-월별로는 ${monthFlow} 하루 최고 기록은 ${dateKr(peak.period)}의 ${usdWon(peak.totalCost, peakRate)}이다. 최근 30일 기준으로도 ${rec1[0]} ${usdWon(rec1[1])}, ${rec2[0]} ${usdWon(rec2[1])}${josa(rec2[1])} 도구별 순위는 ${rec1[0] === tool1[0] ? '동일하다' : '달라졌다'}.
+월별로는 ${monthFlow} 하루 최고 기록은 ${dateKr(peak.period)}의 ${usdWon(peak.totalCost, peakRate)}이다. ${recentLine}
 `;
 
 const { note, insights } = await buildEnrichedNote(usageNote);

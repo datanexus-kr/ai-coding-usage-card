@@ -62,7 +62,7 @@ if (behind.length) {
 // is prose, not a ledger: read the ALL-TIME figures back out of it and compare
 // numerically, which survives wording and formatting changes. Only a real drop
 // triggers a rewrite — the note step is an expensive LLM pipeline.
-const SCALE = { K: 1e3, M: 1e6, B: 1e9, T: 1e12 };
+const SCALE = { K: 1e3, M: 1e6, B: 1e9, T: 1e12, 만: 1e4, 억: 1e8, 조: 1e12 };
 let readme;
 try {
   readme = Buffer.from(gh(['api', `repos/${REPO}/contents/README.md`, '--jq', '.content']), 'base64').toString('utf8');
@@ -71,7 +71,7 @@ try {
   process.exit(0);
 }
 const note = readme.slice(readme.indexOf('<!-- usage-note:start -->'));
-const tok = note.match(/([\d.]+)([KMBT])\s*토큰/);
+const tok = note.match(/([\d.]+)([KMBT만억조])\s*토큰/);
 const cost = note.match(/\$([\d,]+)/);
 const noteTokens = tok ? parseFloat(tok[1]) * SCALE[tok[2]] : null;
 const noteCost = cost ? Number(cost[1].replace(/,/g, '')) : null;

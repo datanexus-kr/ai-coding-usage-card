@@ -48,7 +48,7 @@ format은 numbered, bullets, paragraphs 중 하나다. paragraph에는 목록 �
 repair가 있으면 previousResult의 실패 항목을 고친다. 길이 초과는 수치 반복이나 부연 문장을 삭제해 80-120자로 줄인다. 출처와 주장의 대응은 유지한다.
 제목, 코드 펜스, 별도 총평은 넣지 않는다.`;
 
-const POLISH_RULES = `첨부한 juno-humanizer 스킬로 draft의 참고 항목만 윤문한다.
+const POLISH_RULES = `첨부한 junho-humanizer 스킬로 draft의 참고 항목만 윤문한다.
 GitHub 프로필의 짧은 사용량 노트이며 ~다 체다. 인사이트의 근거와 관찰/제안 구분을 유지한다.
 ${WRITING_RULES}
 참고 항목 앞의 사용량 요약은 글자와 줄바꿈까지 그대로 유지한다. 결과는 요약을 포함한 전체 Markdown이다.
@@ -235,7 +235,7 @@ function pythonJson(script, args, input) {
 
 export async function buildEnrichedNote(usageNote, {
   fetchImpl = fetch, writer = askClaude,
-  skillDir = process.env.USAGE_CARD_HUMANIZER_DIR || (existsSync(join(homedir(), '.codex/skills/juno-humanizer')) ? join(homedir(), '.codex/skills/juno-humanizer') : join(homedir(), '.codex/skills/junho-humanizer')),
+  skillDir = process.env.USAGE_CARD_HUMANIZER_DIR || (existsSync(join(homedir(), '.codex/skills/junho-humanizer')) ? join(homedir(), '.codex/skills/junho-humanizer') : join(homedir(), '.codex/skills/juno-humanizer')),
   outDir = './out',
 } = {}) {
   mkdirSync(outDir, { recursive: true });
